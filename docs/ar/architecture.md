@@ -68,4 +68,4 @@ core  ←  server   (Node فقط، بلا React)
 
 منطق `core` يُختبر دون DOM، والخادم على محرك PostgreSQL حقيقي (PGlite). المكوّنات تُختبر بـ Testing Library من منظور المستخدم. jsdom لا يحسب التخطيط، فما يخص السحب والقياس يُراجع في متصفح حقيقي.
 
-`tooling/check-docs.mjs` يفحص أنواع كل مثال في هذه الصفحات.
+<code dir="ltr">tooling/check-docs.mjs</code> يفحص أنواع كل مثال في هذه الصفحات.

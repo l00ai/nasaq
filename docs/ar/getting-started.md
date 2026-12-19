@@ -4,8 +4,8 @@
 
 ## ما تحتاجه
 
-- Node 22.18 فأحدث، وpnpm 11
-- React 19.2 فأحدث في التطبيق الذي يستخدم المكتبة
+- إصدار Node 22.18 فأحدث، وpnpm 11
+- إصدار React 19.2 فأحدث في التطبيق الذي يستخدم المكتبة
 
 ## تشغيل القالب
 
@@ -18,7 +18,7 @@ pnpm dev
 
 افتح http://localhost:5173. القالب مربوط بالكود المصدري للمكتبة، فأي تعديل في <code dir="ltr">packages/</code> يظهر مباشرة.
 
-`pnpm dev:network` يفتحه لبقية الأجهزة على شبكتك. عندها يستطيع أي جهاز عليها قراءة ملفات المشروع، فلا تستخدمه على شبكة عامة.
+<code dir="ltr">pnpm dev:network</code> يفتحه لبقية الأجهزة على شبكتك. عندها يستطيع أي جهاز عليها قراءة ملفات المشروع، فلا تستخدمه على شبكة عامة.
 
 ## مشروع جديد
 
@@ -55,7 +55,7 @@ import { NasaqProvider } from '@nasaq/ui';
 ```
 
 - استورد ملفات التنسيق من TypeScript كما في المثال، لا بـ <code dir="ltr">@import</code> داخل CSS، وإلا قد يبقى التنسيق القديم بعد التحديث.
-- `embedded` يحصر اللغة والمظهر والخط داخل المزوّد ولا يلمس <code dir="ltr">&lt;html&gt;</code>.
+- <code dir="ltr">embedded</code> يحصر اللغة والمظهر والخط داخل المزوّد ولا يلمس <code dir="ltr">&lt;html&gt;</code>.
 - لأخذ ألوان تطبيقك اضبط المتغيرات على <code dir="ltr">.nq-root</code>، مثل <code dir="ltr">--nq-accent: var(--brand)</code>.
 - مع Tailwind 4 ضع هذا السطر أول ملف CSS، قبل <code dir="ltr">@import "tailwindcss"</code>: <code dir="ltr">@layer theme, base, nq, components, utilities;</code>
 - في Next.js حمّل الجدول بـ <code dir="ltr">dynamic(…, { ssr: false })</code> إذا استخدمت `storageKey`.
@@ -101,12 +101,12 @@ createRoot(document.getElementById('root') as HTMLElement).render(
 
 <div dir="rtl">
 
-| الأمر                       | الوظيفة                                         |
-| -------------------------- | ----------------------------------------------- |
-| `pnpm dev`                 | القالب مع الكود المصدري للمكتبة                 |
-| `pnpm test`                | كل الاختبارات                                    |
-| `pnpm check`               | الفحص والأنواع وأمثلة التوثيق والاختبارات والبناء |
-| `pnpm format`              | تنسيق الكود                                     |
+| الأمر                                                  | الوظيفة                                         |
+| ----------------------------------------------------- | ----------------------------------------------- |
+| `pnpm dev`                                            | القالب مع الكود المصدري للمكتبة                 |
+| `pnpm test`                                           | كل الاختبارات                                    |
+| `pnpm check`                                          | الفحص والأنواع وأمثلة التوثيق والاختبارات والبناء |
+| `pnpm format`                                         | تنسيق الكود                                     |
 | <code dir="ltr">pnpm run create &lt;folder&gt;</code> | مشروع جديد                                      |
 
 </div>

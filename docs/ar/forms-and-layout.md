@@ -34,9 +34,9 @@ function ProductForm() {
 ```
 
 - القواعد: `required` و`email` و`min` و`max` و`minLength` و`maxLength` و`pattern`. وقاعدتك الخاصة دالة ترجع خطأ أو null.
-- `schema` يقبل Zod أو Valibot أو ArkType.
+- <code dir="ltr">schema</code> يقبل Zod أو Valibot أو ArkType.
 - المدخلات: `TextField` و`TextArea` و`NumberField` و`DateField` و`Select` و`MultiSelect` و`Checkbox` و`Switch` و`RadioGroup` و`Calendar`. لها الشكل نفسه، فيعمل أي منها في النموذج وفي خلية الجدول.
-- `Select` يقبل أيضًا <code dir="ltr">{ search, find }</code> لقائمة على الخادم.
+- <code dir="ltr">Select</code> يقبل أيضًا <code dir="ltr">{ search, find }</code> لقائمة على الخادم.
 
 ## النوافذ والرسائل
 

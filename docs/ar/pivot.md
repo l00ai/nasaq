@@ -35,7 +35,7 @@ const fields: PivotField<Order>[] = [
 
 </div>
 
-- `interval` يجمّع التاريخ حسب `year` أو `quarter` أو `month` أو `yearMonth` أو `weekday`.
+- <code dir="ltr">interval</code> يجمّع التاريخ حسب `year` أو `quarter` أو `month` أو `yearMonth` أو `weekday`.
 - أعطِ الحقل `id` إذا استخدمته مرتين، كالمجموع بجانب المتوسط.
-- `onChartDataChange` يعطيك بيانات جاهزة لـ `CartesianChart`، كما في [analysis.tsx](../../templates/starter/src/pages/analysis.tsx).
+- <code dir="ltr">onChartDataChange</code> يعطيك بيانات جاهزة لـ `CartesianChart`، كما في [analysis.tsx](../../templates/starter/src/pages/analysis.tsx).
 - الحساب في المتصفح من كل السجلات المطابقة لـ `filter`. قيس 100 ألف سجل بأقل من ثانية، وما يزيد كثيرًا لخّصه في الخادم أولًا.

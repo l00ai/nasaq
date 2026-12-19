@@ -28,7 +28,7 @@ import { NasaqProvider } from '@nasaq/ui';
 
 </div>
 
-`defaults` تسري حتى يغيّر المستخدم شيئًا. و`settings` يقررها تطبيقك وتغلب.
+<code dir="ltr">defaults</code> تسري حتى يغيّر المستخدم شيئًا. و`settings` يقررها تطبيقك وتغلب.
 
 ## هويتك
 

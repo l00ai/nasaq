@@ -6,11 +6,11 @@
 
 <div dir="rtl">
 
-| بياناتك                      | استخدم                                  |
-| ---------------------------- | --------------------------------------- |
-| موجودة في المتصفح            | `createArraySource`                     |
-| REST API                     | `createRestSource`                      |
-| GraphQL أو SDK أو غيرهما     | `createCustomSource`                    |
+| بياناتك                      | استخدم                                                       |
+| ---------------------------- | ------------------------------------------------------------ |
+| موجودة في المتصفح            | `createArraySource`                                          |
+| REST API                     | `createRestSource`                                           |
+| GraphQL أو SDK أو غيرهما     | `createCustomSource`                                         |
 | PostgreSQL بأي عدد من الصفوف | `createRemoteSource` مع <code dir="ltr">@nasaq/server</code> |
 
 </div>
@@ -45,12 +45,12 @@ const source = createRestSource<Order>({
 
 <div dir="rtl">
 
-| العملية | الطلب                                                               | الرد                             |
-| ------- | ------------------------------------------------------------------- | -------------------------------- |
+| العملية | الطلب                                                                                                        | الرد                                                  |
+| ------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
 | قراءة   | <code dir="ltr">GET /api/orders?skip=0&amp;take=50&amp;sort=…&amp;filter=…&amp;search=…&amp;summary=…</code> | <code dir="ltr">{ data, totalCount, summary? }</code> |
-| إضافة   | `POST /api/orders`                                                  | الصف الجديد                      |
-| تعديل   | <code dir="ltr">PATCH /api/orders/{key}</code> بالحقول المتغيّرة فقط                      | الصف بعد التعديل                 |
-| حذف     | <code dir="ltr">DELETE /api/orders/{key}</code>                                          | فارغ                             |
+| إضافة   | `POST /api/orders`                                                                                           | الصف الجديد                                           |
+| تعديل   | <code dir="ltr">PATCH /api/orders/{key}</code> بالحقول المتغيّرة فقط                                          | الصف بعد التعديل                                      |
+| حذف     | <code dir="ltr">DELETE /api/orders/{key}</code>                                                              | فارغ                                                  |
 
 </div>
 
@@ -160,10 +160,10 @@ const source = createRemoteSource<Invoice>({
 
 - يسأل الجدول الخادم عمّا يدعمه كل حقل، فلا يعرض خيارًا لا يعمل.
 - المتصفح يسمّي الحقول فقط. نص SQL عندك، وكل قيمة تُربط كمعامل، والحقل غير المعرّف يُرفض، ولكل طلب حدود (1000 صف و200 شرط).
-- `storage` مهم للتواريخ التي تحمل وقتًا: `timestamp` للأعمدة التي تحمل توقيت UTC بلا منطقة كما يكتبها Prisma، و`timestamptz` لما يحمل منطقة زمنية.
+- <code dir="ltr">storage</code> مهم للتواريخ التي تحمل وقتًا: `timestamp` للأعمدة التي تحمل توقيت UTC بلا منطقة كما يكتبها Prisma، و`timestamptz` لما يحمل منطقة زمنية.
 - ما لا يمثّله عمود واحد، مثل طرق دفع الفاتورة: حقل `json` مع `filter` و`operators` خاصين به، و`map` لملء قيمته.
-- `searchAlso` يجعل البحث ينظر خارج الأعمدة: باركود في جدول آخر، أو الاسم بلغة ثانية.
-- `subscribe` في `createRemoteSource` ينقل خبر تغيير حدث في مكان آخر.
+- <code dir="ltr">searchAlso</code> يجعل البحث ينظر خارج الأعمدة: باركود في جدول آخر، أو الاسم بلغة ثانية.
+- <code dir="ltr">subscribe</code> في `createRemoteSource` ينقل خبر تغيير حدث في مكان آخر.
 - الفلاتر الطويلة لا تتسع في الرابط، فأرسل الطلبات بـ `POST`.
 
 قبل أن يجهز الخادم، أو في الاختبارات، أجب من الذاكرة:
@@ -188,4 +188,4 @@ const source = createRemoteSource<Order>({
 
 ### الحدود
 
-PostgreSQL فقط. الترتيب الأبجدي يتبع لغة قاعدة البيانات (collation). قائمة القيم تعرض أول 1000 قيمة. والجدول المحوري ما زال يحمّل كل السجلات.
+يدعم PostgreSQL فقط. الترتيب الأبجدي يتبع لغة قاعدة البيانات (collation). قائمة القيم تعرض أول 1000 قيمة. والجدول المحوري ما زال يحمّل كل السجلات.
