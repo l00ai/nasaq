@@ -55,4 +55,4 @@ import { BarList, CartesianChart, DonutChart, KpiTile } from '@nasaq/charts';
 
 - الألوان بترتيب ثابت يبقى متمايزًا لمن لديهم عمى ألوان، في الوضعين الفاتح والداكن. و`color` يثبّت لون السلسلة، فلا يتغيّر عند إخفاء غيرها.
 - كل مخطط يمكن عرضه كجدول.
-- مرّر `upIsGood={false}` إلى `KpiTile` حين يكون الارتفاع خبرًا سيئًا، كالتكاليف.
+- مرّر <code dir="ltr">upIsGood={false}</code> إلى `KpiTile` حين يكون الارتفاع خبرًا سيئًا، كالتكاليف.

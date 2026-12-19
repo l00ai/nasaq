@@ -4,12 +4,16 @@
 
 كل المكوّنات تقرأ من `DataSource`. لا تعرف هل الصفوف في الذاكرة أو على خادم، فتبديل المصدر لا يغيّر الشاشة.
 
+<div dir="rtl">
+
 | بياناتك                      | استخدم                                  |
 | ---------------------------- | --------------------------------------- |
 | موجودة في المتصفح            | `createArraySource`                     |
 | REST API                     | `createRestSource`                      |
 | GraphQL أو SDK أو غيرهما     | `createCustomSource`                    |
-| PostgreSQL بأي عدد من الصفوف | `createRemoteSource` مع `@nasaq/server` |
+| PostgreSQL بأي عدد من الصفوف | `createRemoteSource` مع <code dir="ltr">@nasaq/server</code> |
+
+</div>
 
 ## في الذاكرة
 
@@ -39,14 +43,18 @@ const source = createRestSource<Order>({
 
 يرسل هذه الطلبات:
 
+<div dir="rtl">
+
 | العملية | الطلب                                                               | الرد                             |
 | ------- | ------------------------------------------------------------------- | -------------------------------- |
-| قراءة   | `GET /api/orders?skip=0&take=50&sort=…&filter=…&search=…&summary=…` | `{ data, totalCount, summary? }` |
+| قراءة   | <code dir="ltr">GET /api/orders?skip=0&amp;take=50&amp;sort=…&amp;filter=…&amp;search=…&amp;summary=…</code> | <code dir="ltr">{ data, totalCount, summary? }</code> |
 | إضافة   | `POST /api/orders`                                                  | الصف الجديد                      |
-| تعديل   | `PATCH /api/orders/{key}` بالحقول المتغيّرة فقط                      | الصف بعد التعديل                 |
-| حذف     | `DELETE /api/orders/{key}`                                          | فارغ                             |
+| تعديل   | <code dir="ltr">PATCH /api/orders/{key}</code> بالحقول المتغيّرة فقط                      | الصف بعد التعديل                 |
+| حذف     | <code dir="ltr">DELETE /api/orders/{key}</code>                                          | فارغ                             |
 
-إن كانت واجهتك مختلفة فمرّر `serialize` و`parse`. وعند الخطأ أرجع `{ "message": "…" }` ليظهر النص للمستخدم.
+</div>
+
+إن كانت واجهتك مختلفة فمرّر `serialize` و`parse`. وعند الخطأ أرجع <code dir="ltr">{ "message": "…" }</code> ليظهر النص للمستخدم.
 
 ## أي خادم آخر
 

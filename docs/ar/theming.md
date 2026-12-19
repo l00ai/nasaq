@@ -14,6 +14,8 @@ import { NasaqProvider } from '@nasaq/ui';
 </NasaqProvider>;
 ```
 
+<div dir="rtl">
+
 | الإعداد            | القيم                                        |
 | ----------------- | -------------------------------------------- |
 | `theme`           | `light` و`dark` و`system`                    |
@@ -23,6 +25,8 @@ import { NasaqProvider } from '@nasaq/ui';
 | `locale`          | أي رمز BCP 47: `ar` و`ar-JO` و`en-US`        |
 | `currency`        | رمز ISO 4217                                 |
 | `numberingSystem` | `latn` لـ 123، و`arab` لـ ١٢٣                |
+
+</div>
 
 `defaults` تسري حتى يغيّر المستخدم شيئًا. و`settings` يقررها تطبيقك وتغلب.
 
@@ -35,7 +39,7 @@ import { NasaqProvider } from '@nasaq/ui';
 }
 ```
 
-أنماط المكتبة داخل طبقة CSS، فأي قاعدة عادية عندك تتغلب عليها دون `!important`.
+أنماط المكتبة داخل طبقة CSS، فأي قاعدة عادية عندك تتغلب عليها دون <code dir="ltr">!important</code>.
 
 ## اللغات
 
