@@ -1,0 +1,49 @@
+/*
+ * Page-wide defaults for an application built entirely on this library.
+ * Leave it out when adding the library to an existing application: styles.css alone
+ * never touches anything outside the library's own components.
+ */
+@layer nq.tokens, nq.base, nq.components;
+
+@layer nq.base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--nq-bg);
+    color: var(--nq-text);
+    font-family: var(--nq-font);
+    font-size: var(--nq-text-md);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  a {
+    color: var(--nq-accent);
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--nq-focus);
+  }
+}

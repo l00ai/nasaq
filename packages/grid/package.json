@@ -1,0 +1,38 @@
+{
+  "name": "@nasaq/grid",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Data grid: sorting, filtering, grouping, editing, virtualization, export.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/l00ai/nasaq.git",
+    "directory": "packages/grid"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsdown"
+  },
+  "dependencies": {
+    "@nasaq/core": "workspace:*",
+    "@nasaq/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=19.2",
+    "react-dom": ">=19.2"
+  }
+}

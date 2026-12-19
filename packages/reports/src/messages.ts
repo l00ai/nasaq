@@ -1,0 +1,42 @@
+import { defineMessages } from '@nasaq/core';
+
+export const reportMessages = defineMessages(
+  {
+    'reports.print': 'Print',
+    'reports.export': 'Export to Excel',
+    'reports.zoomIn': 'Zoom in',
+    'reports.zoomOut': 'Zoom out',
+    'reports.fitWidth': 'Fit to width',
+    'reports.page': 'Page {page} of {total}',
+    'reports.previousPage': 'Previous page',
+    'reports.nextPage': 'Next page',
+    'reports.count': '{count} rows',
+    'reports.groupTotal': 'Total {name}',
+    'reports.grandTotal': 'Grand total',
+    'reports.printedAt': 'Printed {date}',
+    'reports.blank': '(Blank)',
+    'reports.empty': 'No rows to print',
+    'reports.yes': 'Yes',
+    'reports.no': 'No',
+  },
+  {
+    ar: {
+      'reports.print': 'طباعة',
+      'reports.export': 'تصدير إلى إكسل',
+      'reports.zoomIn': 'تكبير',
+      'reports.zoomOut': 'تصغير',
+      'reports.fitWidth': 'ملاءمة العرض',
+      'reports.page': 'صفحة {page} من {total}',
+      'reports.previousPage': 'الصفحة السابقة',
+      'reports.nextPage': 'الصفحة التالية',
+      'reports.count': 'عدد الصفوف: {count}',
+      'reports.groupTotal': 'مجموع {name}',
+      'reports.grandTotal': 'المجموع الكلي',
+      'reports.printedAt': 'طُبع في {date}',
+      'reports.blank': '(فارغ)',
+      'reports.empty': 'لا توجد صفوف للطباعة',
+      'reports.yes': 'نعم',
+      'reports.no': 'لا',
+    },
+  },
+);

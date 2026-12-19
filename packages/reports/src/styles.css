@@ -1,0 +1,186 @@
+@layer nq.tokens, nq.base, nq.components;
+
+@layer nq.components {
+  .nq-report {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .nq-report__bar {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-block-end: 1px solid var(--nq-border);
+    background: var(--nq-surface);
+  }
+
+  .nq-report__pages,
+  .nq-report__zoom {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .nq-report__zoom {
+    margin-inline-start: auto;
+  }
+
+  .nq-report__zoom button:not(.nq-icon-button) {
+    min-width: 44px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--nq-radius);
+    background: none;
+  }
+
+  .nq-report__zoom button:hover:not(:disabled) {
+    background: var(--nq-hover);
+  }
+
+  .nq-report__viewport {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: safe center;
+    gap: 12px;
+    min-height: 0;
+    padding: 12px;
+    overflow: auto;
+    background: color-mix(in srgb, var(--nq-text) 14%, var(--nq-bg));
+  }
+
+  /* Paper is white in every theme: this is what the printer will produce. */
+  .nq-report__page {
+    --nq-report-line: #c9ced6;
+
+    position: relative;
+    flex: none;
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+    color: #1b1e23;
+    font-size: 9pt;
+    line-height: 1.3;
+    print-color-adjust: exact;
+  }
+
+  .nq-report__title {
+    display: flex;
+    justify-content: space-between;
+    gap: 8mm;
+    overflow: hidden;
+  }
+
+  .nq-report__title h2 {
+    margin-block-end: 1mm;
+    font-size: 16pt;
+    font-weight: 600;
+  }
+
+  .nq-report__title p {
+    color: #4b525c;
+  }
+
+  .nq-report__head,
+  .nq-report__row,
+  .nq-report__total,
+  .nq-report__grand {
+    display: grid;
+    grid-template-columns: var(--nq-report-columns);
+    align-items: center;
+    border-block-end: 0.2mm solid var(--nq-report-line);
+  }
+
+  .nq-report__table [role="cell"],
+  .nq-report__table [role="columnheader"] {
+    padding-inline: 1.5mm;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nq-report__table .is-end {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .nq-report__table .is-center {
+    text-align: center;
+  }
+
+  .nq-report__head {
+    border-block-end: 0.4mm solid #1b1e23;
+    font-weight: 600;
+  }
+
+  .nq-report__group {
+    display: flex;
+    align-items: center;
+    border-block-end: 0.2mm solid var(--nq-report-line);
+    background: #eff1f4;
+  }
+
+  .nq-report__group span {
+    margin-inline-start: 3mm;
+    color: #4b525c;
+  }
+
+  .nq-report__total {
+    font-weight: 600;
+  }
+
+  .nq-report__grand {
+    border-block: 0.4mm solid #1b1e23;
+    font-weight: 700;
+  }
+
+  .nq-report__empty {
+    padding: 10mm;
+    text-align: center;
+  }
+
+  .nq-report__footer {
+    position: absolute;
+    inset-inline: 12mm;
+    inset-block-end: 12mm;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    color: #4b525c;
+    font-size: 8pt;
+  }
+
+  .nq-print-root {
+    display: none;
+  }
+
+  @media print {
+    .nq-printing body > *:not(.nq-print-root) {
+      display: none !important;
+    }
+
+    .nq-printing body {
+      background: none;
+    }
+
+    .nq-printing .nq-print-root {
+      display: block;
+    }
+
+    .nq-print-root .nq-report__page {
+      box-shadow: none;
+      break-after: page;
+    }
+
+    .nq-print-root .nq-report__page:last-child {
+      break-after: auto;
+    }
+  }
+}

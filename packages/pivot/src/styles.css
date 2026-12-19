@@ -1,0 +1,448 @@
+@layer nq.tokens, nq.base, nq.components;
+
+@layer nq.components {
+  .nq-pivot {
+    --nq-pivot-total: color-mix(in srgb, var(--nq-success) 8%, var(--nq-surface));
+
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    border: 1px solid var(--nq-border);
+    border-radius: var(--nq-radius);
+    background: var(--nq-bg);
+    container-type: inline-size;
+  }
+
+  .nq-pivot__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .nq-pivot__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Field areas */
+  .nq-pivot__top {
+    display: flex;
+    align-items: flex-start;
+    padding: 4px;
+  }
+
+  .nq-pivot__top > .nq-pivot__area {
+    flex: 1;
+  }
+
+  .nq-pivot__area {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: calc(var(--nq-control-height) + 4px);
+    border-radius: var(--nq-radius);
+  }
+
+  .nq-pivot__area--horizontal {
+    flex-wrap: wrap;
+  }
+
+  .nq-pivot__area--vertical {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 4px;
+  }
+
+  .nq-pivot__area.is-over {
+    background: var(--nq-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--nq-accent);
+  }
+
+  .nq-pivot__hint {
+    padding: 2px 4px;
+    color: var(--nq-text-2);
+  }
+
+  .nq-pivot__marker {
+    flex: none;
+    border-radius: 1px;
+    background: var(--nq-accent);
+  }
+
+  .nq-pivot__area--horizontal > .nq-pivot__marker {
+    width: 2px;
+    height: 20px;
+    margin-inline: -3px -3px;
+  }
+
+  .nq-pivot__area--vertical > .nq-pivot__marker {
+    height: 2px;
+    margin-block: -3px -3px;
+  }
+
+  .nq-pivot__field {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    height: calc(var(--nq-control-height) - 2px);
+    border: 1px solid var(--nq-border);
+    border-radius: var(--nq-radius);
+    background: var(--nq-surface);
+    touch-action: none;
+    user-select: none;
+  }
+
+  .nq-pivot__field.is-dragging {
+    opacity: 0.45;
+  }
+
+  .nq-pivot__field-label {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+    height: 100%;
+    padding: 0 8px;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+  }
+
+  .nq-pivot__field-label .nq-icon {
+    color: var(--nq-text-2);
+  }
+
+  .nq-pivot__field-label:hover,
+  .nq-pivot__field-filter:hover {
+    background: var(--nq-hover);
+  }
+
+  .nq-pivot__field-filter {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: var(--nq-text-2);
+    opacity: 0.45;
+  }
+
+  .nq-pivot__field:hover .nq-pivot__field-filter,
+  .nq-pivot__field-filter:focus-visible,
+  .nq-pivot__field-filter.is-active {
+    opacity: 1;
+  }
+
+  .nq-pivot__field-filter.is-active {
+    color: var(--nq-accent);
+  }
+
+  .nq-pivot__filter {
+    width: 250px;
+    max-height: none;
+    padding: 8px;
+  }
+
+  .nq-pivot__filter-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-block-start: 8px;
+  }
+
+  .nq-pivot__resizer {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: -4px;
+    z-index: 2;
+    width: 8px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  /* Table */
+  .nq-pivot__scroller {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    border-block: 1px solid var(--nq-border);
+    background: var(--nq-bg);
+    overscroll-behavior-x: contain;
+  }
+
+  .nq-pivot__scroller:focus-visible {
+    box-shadow: none;
+  }
+
+  .nq-pivot__head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+    display: grid;
+    background: var(--nq-bg);
+  }
+
+  .nq-pivot__corner {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    border-inline-end: 1px solid var(--nq-border-strong);
+    border-radius: 0;
+    background: var(--nq-bg);
+  }
+
+  .nq-pivot__corner--data {
+    padding: 2px 4px;
+  }
+
+  .nq-pivot__corner--row {
+    display: flex;
+    align-items: flex-end;
+    border-block-end: 1px solid var(--nq-border-strong);
+  }
+
+  /* Row fields line up with the columns of values they head. */
+  .nq-pivot__corner--row > .nq-pivot__area {
+    flex-wrap: nowrap;
+    gap: 0;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .nq-pivot__corner--row .nq-pivot__field {
+    flex: none;
+    border-block-end: 0;
+    border-radius: 0;
+  }
+
+  .nq-pivot__column-fields {
+    min-width: 0;
+  }
+
+  .nq-pivot__column-fields > div {
+    position: sticky;
+    width: fit-content;
+    min-width: 160px;
+    padding: 2px 4px;
+  }
+
+  .nq-pivot__columns {
+    position: relative;
+    border-block-end: 1px solid var(--nq-border-strong);
+  }
+
+  .nq-pivot__header {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    overflow: clip;
+    border-block-end: 1px solid var(--nq-border);
+    border-inline-end: 1px solid var(--nq-border);
+    background: var(--nq-surface-2);
+    user-select: none;
+  }
+
+  .nq-pivot__columns .nq-pivot__header {
+    overflow: visible;
+    border-block: 1px solid var(--nq-border);
+    border-block-end: 0;
+    padding-inline: 0;
+  }
+
+  .nq-pivot__columns > .nq-pivot__header > .nq-pivot__text {
+    padding-inline: 8px;
+  }
+
+  .nq-pivot__header.is-total {
+    background: var(--nq-pivot-total);
+    font-weight: 600;
+  }
+
+  .nq-pivot__header.is-sorted {
+    box-shadow: inset 0 -2px 0 var(--nq-accent);
+  }
+
+  /* The label stays in view while a wide or tall header scrolls past. */
+  .nq-pivot__header-label {
+    position: sticky;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    padding-inline: 8px;
+  }
+
+  .nq-pivot__rows .nq-pivot__header {
+    align-items: flex-start;
+  }
+
+  .nq-pivot__toggle {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-inline-start: -4px;
+    padding: 0;
+    border: 0;
+    border-radius: min(3px, var(--nq-radius));
+    background: none;
+    color: var(--nq-text-2);
+  }
+
+  .nq-pivot__toggle:hover {
+    background: var(--nq-hover);
+  }
+
+  .nq-pivot__body {
+    position: relative;
+    background: var(--nq-surface);
+    transition: opacity 0.15s 0.15s;
+  }
+
+  .is-fetching > .nq-pivot__body {
+    opacity: 0.55;
+  }
+
+  .nq-pivot__rows {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 2;
+    height: 100%;
+    border-inline-end: 1px solid var(--nq-border-strong);
+    background: var(--nq-surface-2);
+  }
+
+  .nq-pivot.is-side-free :is(.nq-pivot__corner, .nq-pivot__rows) {
+    position: relative;
+  }
+
+  .nq-pivot__line {
+    position: absolute;
+  }
+
+  .nq-pivot__cell {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-inline: 8px;
+    overflow: hidden;
+    border-block-end: 1px solid var(--nq-border);
+    border-inline-end: 1px solid var(--nq-border);
+    background: var(--nq-surface);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: default;
+    user-select: none;
+  }
+
+  .nq-pivot__cell.is-total {
+    background: var(--nq-pivot-total);
+  }
+
+  .nq-pivot__cell.is-selected {
+    background: var(--nq-accent-soft);
+  }
+
+  .nq-pivot__cell.is-active {
+    box-shadow: inset 0 0 0 1px var(--nq-border-strong);
+  }
+
+  .nq-pivot__scroller:focus-visible .nq-pivot__cell.is-active {
+    box-shadow: inset 0 0 0 2px var(--nq-accent);
+  }
+
+  .nq-pivot__status {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 5px 8px;
+    color: var(--nq-text-2);
+    font-size: var(--nq-text-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: pre-wrap;
+  }
+
+  .nq-pivot__status strong {
+    color: var(--nq-text);
+    font-weight: 600;
+  }
+
+  /* Field list */
+  .nq-pivot__list {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 6px;
+    width: 230px;
+    padding: 6px 8px 8px;
+    overflow: auto;
+    border-inline-start: 1px solid var(--nq-border);
+    background: var(--nq-surface-2);
+  }
+
+  .nq-pivot__list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nq-pivot__all {
+    flex: 1 0 110px;
+    overflow: auto;
+    border: 1px solid var(--nq-border);
+    border-radius: var(--nq-radius);
+    background: var(--nq-surface);
+  }
+
+  .nq-pivot__all .nq-check {
+    width: 100%;
+    min-height: 25px;
+    padding: 0 8px;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .nq-pivot__all .nq-check:hover {
+    background: var(--nq-hover);
+  }
+
+  .nq-pivot__box > span {
+    color: var(--nq-text-2);
+    font-size: var(--nq-text-sm);
+  }
+
+  .nq-pivot__box > .nq-pivot__area {
+    min-height: 38px;
+    border: 1px solid var(--nq-border);
+    background: var(--nq-surface);
+  }
+
+  /* On a narrow pivot grid the list covers it, instead of squeezing it. */
+  @container (max-width: 560px) {
+    .nq-pivot__list {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      z-index: 5;
+      max-width: 90%;
+      box-shadow: var(--nq-shadow);
+    }
+  }
+}

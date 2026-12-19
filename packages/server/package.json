@@ -1,0 +1,33 @@
+{
+  "name": "@nasaq/server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Answers data grid queries from PostgreSQL: filters, sorting, groups, totals and paging.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/l00ai/nasaq.git",
+    "directory": "packages/server"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsdown"
+  },
+  "dependencies": {
+    "@nasaq/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}

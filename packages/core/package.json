@@ -1,0 +1,27 @@
+{
+  "name": "@nasaq/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Headless data, i18n and export engine. No React, no DOM assumptions.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/l00ai/nasaq.git",
+    "directory": "packages/core"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsdown"
+  }
+}

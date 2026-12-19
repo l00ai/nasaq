@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client"],
+    "paths": {
+      "@nasaq/core": ["./packages/core/src/index.ts"],
+      "@nasaq/ui": ["./packages/ui/src/index.ts"],
+      "@nasaq/grid": ["./packages/grid/src/index.ts"],
+      "@nasaq/charts": ["./packages/charts/src/index.ts"],
+      "@nasaq/pivot": ["./packages/pivot/src/index.ts"],
+      "@nasaq/server": ["./packages/server/src/index.ts"],
+      "@nasaq/reports": ["./packages/reports/src/index.ts"],
+      "@nasaq/layout": ["./packages/layout/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src", "templates/*/src"]
+}

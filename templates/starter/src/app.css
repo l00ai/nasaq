@@ -1,0 +1,91 @@
+/* Your brand goes here: unlayered rules win over the library's. */
+:root {
+  --nq-font: "Noto Sans Arabic Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.page,
+.page-stack {
+  display: grid;
+  align-content: start;
+  gap: var(--nq-gap);
+}
+
+.page {
+  padding: var(--nq-gap);
+  container-type: inline-size;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filters {
+  width: 200px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--nq-gap);
+}
+
+.charts {
+  display: grid;
+  gap: var(--nq-gap);
+}
+
+@container (min-width: 760px) {
+  .charts {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+
+.details {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+
+.details h2 {
+  font-size: var(--nq-text-lg);
+}
+
+.details__head p {
+  margin-block-end: 6px;
+  color: var(--nq-text-2);
+}
+
+.details dl {
+  margin: 0;
+}
+
+.details dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 6px;
+  border-block-end: 1px solid var(--nq-border);
+}
+
+.details dt {
+  color: var(--nq-text-2);
+}
+
+.details dd {
+  margin: 0;
+  text-align: end;
+}
+
+.details .details__total dd {
+  font-weight: 600;
+}
+
+.analysis {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 4px;
+  height: 100%;
+}
