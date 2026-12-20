@@ -4,6 +4,7 @@ import {
   type Dispatch,
   type KeyboardEvent,
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
   useContext,
 } from 'react';
@@ -31,6 +32,7 @@ export interface GridApi<T> {
   /** The row being edited registers how to finish before another one starts. */
   setEditGuard(guard: (() => Promise<boolean>) | null): void;
   openRowMenu(event: MouseEvent | KeyboardEvent, row: T): void;
+  startRowDrag(event: PointerEvent<HTMLElement>, row: T, id: string): void;
 }
 
 export interface GridContextValue<T> {

@@ -26,15 +26,24 @@ declare global {
     total: number;
     createdAt: string;
   }
+  interface Folder {
+    id: number;
+    name: string;
+    parentId: number | null;
+    color: string;
+  }
   const initialOrders: Order[];
   const orders: DataSource<Order>;
   const customers: DataSource<Customer>;
+  const folders: DataSource<Folder>;
   const orderColumns: GridColumn<Order>[];
   const customerColumns: GridColumn<Customer>[];
+  const folderColumns: GridColumn<Folder>[];
   const months: { month: string; sales: number; target: number }[];
   const openId: number;
   function openOrder(id: number): void;
   function setIds(ids: number[]): void;
+  function moveFolder(id: number, place: 'before' | 'after', target: number): Promise<void>;
   function addOrder(): void;
   function closeDocuments(ids: string[]): void;
   function getToken(): string;

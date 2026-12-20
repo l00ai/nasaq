@@ -28,6 +28,7 @@ const paths = {
   file: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
   filter: 'M4 5h16l-6 7.5V19l-4-2v-4.5z',
   globe: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+  grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
   group: 'M4 6h10M8 12h12M8 18h12M4 10v8',
   firstStart: 'M18 6l-6 6 6 6M12 6l-6 6 6 6M4 6v12',
   home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',

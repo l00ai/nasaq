@@ -21,6 +21,8 @@ import {
 import { layoutColumns, orderColumns, resolveColumns } from './model/columns';
 import { draftChanges } from './model/edit';
 import { splitFilter } from './model/query';
+import { rowOrder } from './model/row-order';
+import { buildRows } from './model/rows';
 
 interface Item {
   id: number;
@@ -458,6 +460,139 @@ it('says what deleting a row means here before doing it', async () => {
   await user.click(await screen.findByText('Delete'));
   expect(await screen.findByText('Omar moves to the archive')).toBeTruthy();
   expect((await source.load()).totalCount).toBe(3);
+});
+
+describe('moving rows', () => {
+  interface Folder {
+    id: number;
+    name: string;
+    parent: number | null;
+  }
+  // 1 ─ 11 ─ 111, 12 and 2 ─ 21 and 3, each 28 pixels high.
+  const folders: Folder[] = [
+    { id: 1, name: 'One', parent: null },
+    { id: 11, name: 'One A', parent: 1 },
+    { id: 111, name: 'One A i', parent: 11 },
+    { id: 12, name: 'One B', parent: 1 },
+    { id: 2, name: 'Two', parent: null },
+    { id: 21, name: 'Two A', parent: 2 },
+    { id: 3, name: 'Three', parent: null },
+  ];
+  const parentOf = (folder: Folder) => folder.parent;
+  const folderColumns: GridColumn<Folder>[] = [{ field: 'name', title: 'Name' }];
+
+  function setupFolders(props: Partial<DataGridProps<Folder>> = {}) {
+    const onMove = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <NasaqProvider defaults={{ locale: 'en', theme: 'light' }}>
+        <DataGrid<Folder>
+          label="Folders"
+          source={createArraySource(folders, { key: 'id' })}
+          columns={folderColumns}
+          reordering={{ onMove, parentOf }}
+          {...props}
+        />
+      </NasaqProvider>,
+    );
+    return { onMove, user };
+  }
+
+  /** jsdom has no layout: the first row starts at the top of the window. */
+  function drag(name: string, y: number) {
+    const scroller = document.querySelector('.nq-grid__scroller') as HTMLElement;
+    scroller.getBoundingClientRect = () => ({ top: -500, bottom: 1000 }) as DOMRect;
+    document.elementFromPoint = () => scroller;
+    const row = dataRows().find((item) => item.textContent === name) as HTMLElement;
+    const grip = row.querySelector('.nq-grid__grip') as HTMLElement;
+    fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(window, { pointerId: 1, clientX: 20, clientY: y });
+  }
+  const drop = () => fireEvent.pointerUp(window, { pointerId: 1 });
+  const mark = () => document.querySelector<HTMLElement>('.nq-grid__drop-mark')?.style.top;
+
+  it('drops a row and its branch beside the sibling whose branch it is over', async () => {
+    const { onMove } = setupFolders();
+    await screen.findByText('Three');
+    // Over the lower half of the branch of Two, through its child.
+    drag('One', 28 * 5 + 20);
+    expect(mark()).toBe(`${28 * 6}px`);
+    const faded = dataRows().filter((row) => row.classList.contains('is-moving'));
+    expect(faded.map((row) => row.textContent)).toEqual(['One', 'One A', 'One A i', 'One B']);
+    drop();
+    expect(onMove).toHaveBeenCalledWith(folders[0], folders[4], 'after');
+    await waitFor(() => expect(document.querySelector('.is-moving')).toBeNull());
+    expect(mark()).toBeUndefined();
+  });
+
+  it('keeps a row among the children of its parent, and does nothing where it already is', async () => {
+    const { onMove } = setupFolders();
+    await screen.findByText('Three');
+    // Over another root, the end of the branch before it, and itself.
+    for (const y of [28 * 4 + 5, 28 * 2 + 20, 28 * 3 + 5]) {
+      drag('One B', y);
+      expect(mark()).toBeUndefined();
+      drop();
+    }
+    expect(onMove).not.toHaveBeenCalled();
+    drag('One B', 28 + 5);
+    drop();
+    expect(onMove).toHaveBeenCalledWith(folders[3], folders[1], 'before');
+  });
+
+  it('moves from the row menu too, one sibling at a time', async () => {
+    const { onMove, user } = setupFolders();
+    fireEvent.contextMenu(await screen.findByText('Two'));
+    await user.click(await screen.findByRole('menuitem', { name: 'Move up' }));
+    expect(onMove).toHaveBeenCalledWith(folders[4], folders[0], 'before');
+    fireEvent.contextMenu(screen.getByText('Two A'));
+    const down = await screen.findByRole<HTMLButtonElement>('menuitem', { name: 'Move down' });
+    expect(down.disabled).toBe(true);
+  });
+
+  it('is offered only in the own order of the rows, and for rows that may move', async () => {
+    const { user } = setupFolders({
+      reordering: { onMove: vi.fn(), parentOf, allowMove: (folder) => folder.id !== 2 },
+    });
+    await screen.findByText('Three');
+    expect(document.querySelectorAll('.nq-grid__grip')).toHaveLength(6);
+    await user.click(screen.getByText('Name'));
+    await waitFor(() => expect(document.querySelector('.nq-grid__grip')).toBeNull());
+  });
+
+  it('says why a row could not be moved', async () => {
+    setupFolders({
+      reordering: { onMove: () => Promise.reject(new Error('Changed elsewhere')), parentOf },
+    });
+    await screen.findByText('Three');
+    drag('Three', 2);
+    drop();
+    expect(await screen.findByText('Changed elsewhere')).toBeTruthy();
+    expect(document.querySelector('.is-moving')).toBeNull();
+  });
+
+  it('never mixes the children of parents that filtering left out', () => {
+    const shown = [folders[1], folders[3], folders[5], folders[6]] as Folder[];
+    const rows = buildRows(shown, {
+      source: { keyOf: (folder: Folder) => folder.id },
+      groups: [],
+      sort: [],
+      summary: [],
+      expansion: { byDefault: true, flipped: new Set() },
+      openDetails: new Set(),
+    });
+    const { neighbour, branchEnd } = rowOrder(rows, parentOf);
+    expect([neighbour(0, 1), neighbour(1, 1), neighbour(2, 1)]).toEqual([1, -1, -1]);
+    expect([neighbour(1, -1), neighbour(3, -1)]).toEqual([0, -1]);
+    expect(branchEnd(1)).toBe(2);
+  });
+
+  it('gives a row the color it is told', async () => {
+    setupFolders({ rowColor: (folder) => (folder.id === 2 ? 'green' : undefined) });
+    const row = (await screen.findByText('Two')).closest<HTMLElement>('.nq-grid__row--data');
+    expect(row?.style.getPropertyValue('--nq-row-color')).toBe('green');
+    expect(document.querySelectorAll('.has-color')).toHaveLength(1);
+  });
 });
 
 describe('beside a form', () => {

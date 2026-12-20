@@ -131,6 +131,25 @@ export interface EditingOptions<T> {
   formColumns?: 1 | 2 | 3;
 }
 
+export type RowPlace = 'before' | 'after';
+
+/**
+ * Lets people change the order of the rows: by dragging the indicator column, or from the
+ * row's menu. Offered while the rows are in their own order, so not when they are grouped
+ * or sorted otherwise than by `defaultSort`.
+ */
+export interface ReorderingOptions<T> {
+  /** Saves the new place; the grid then reads the rows again. */
+  onMove(row: T, target: T, place: RowPlace): void | Promise<void>;
+  /** Rows that stay where they are. */
+  allowMove?: boolean | ((row: T) => boolean);
+  /**
+   * The key of the row above it, for rows that are a tree listed branch by branch. A row
+   * then moves among the children of its own parent, and its branch goes with it.
+   */
+  parentOf?(row: T): RowKey | null;
+}
+
 export interface DetailView<T> {
   id: string;
   /** The tab's caption; tabs appear when there are several views. */
@@ -223,6 +242,13 @@ export interface DataGridProps<T> {
   /** The record navigator under the grid. Defaults to true. */
   navigator?: boolean;
   editing?: EditingOptions<T> | boolean;
+  /** Moving rows by hand, for lists whose order people decide. */
+  reordering?: ReorderingOptions<T>;
+  /**
+   * Tells kinds of rows apart by a background. The grid mixes a little of this color into
+   * its own, so a strong one stays light, and readable in the dark theme too.
+   */
+  rowColor?(row: T): string | undefined;
   /** Extra entries in each row's context menu. */
   rowMenu?(row: T): MenuEntry[];
   /** Export file name without extension. */

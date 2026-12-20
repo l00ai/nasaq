@@ -56,6 +56,7 @@ const columns: GridColumn<Order>[] = [
 | Edit                    | Click a cell, press `F2`, or start typing. Leaving the row saves it, `Esc` cancels |
 | Delete                  | `Ctrl+Delete`, or − in the navigator                                               |
 | Change a total          | Right-click a footer cell                                                          |
+| Change the order        | Drag the first column, or from the row menu, where `reordering` is set             |
 | Open a detail           | `+`, or `Alt+↓` and `Alt+↑`; `Tab` goes into it                                    |
 | Choose columns, export  | The menu in the corner                                                             |
 
@@ -95,6 +96,34 @@ import { DataGrid } from '@nasaq/grid';
   onRowsChange={(rows) => setIds(rows.map((order) => order.id))}
 />;
 ```
+
+## Moving rows
+
+For lists whose order people decide:
+
+```tsx
+import { DataGrid } from '@nasaq/grid';
+
+<DataGrid
+  label="Folders"
+  source={folders}
+  columns={folderColumns}
+  reordering={{
+    onMove: (folder, target, place) => moveFolder(folder.id, place, target.id),
+    parentOf: (folder) => folder.parentId,
+  }}
+  rowColor={(folder) => folder.color}
+/>;
+```
+
+- `onMove` saves the new place, `before` or `after` the target. The grid then reads the rows again.
+- `parentOf` is for a tree listed branch by branch: a row moves among the children of its own parent, and takes its branch along. Leave it out for a plain list.
+- `allowMove` is true, false or a function of the row.
+- Rows can be moved while they are in their own order: not grouped, and sorted as `defaultSort` says.
+
+## Row colors
+
+`rowColor` gives a row any CSS color. The grid mixes a little of it into its own background, so text stays readable in the light and the dark theme.
 
 ## Master-detail
 

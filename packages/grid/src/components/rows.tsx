@@ -71,6 +71,11 @@ export interface DataRowProps<T> extends Position {
   /** Whether the detail is open; null when this row has none. */
   detailOpen: boolean | null;
   clickable: boolean;
+  /** Whether the indicator can be dragged to move the row. */
+  movable: boolean;
+  /** On its way to another place. */
+  moving: boolean;
+  color: string | undefined;
   activeColumn: number | null;
   layout: LayoutColumn<T>[];
   /** Stable between scrolls, so only rows that changed render again. */
@@ -85,6 +90,9 @@ function DataRowView<T>({
   focused,
   detailOpen,
   clickable,
+  movable,
+  moving,
+  color,
   activeColumn,
   layout,
   context,
@@ -94,7 +102,21 @@ function DataRowView<T>({
   const shift = useRef(false);
 
   function content(item: LayoutColumn<T>): ReactNode {
-    if (item.kind === 'indicator') return focused && <Icon name="caretEnd" size={12} />;
+    if (item.kind === 'indicator') {
+      const caret = focused && <Icon name="caretEnd" size={12} />;
+      if (!movable) return caret;
+      return (
+        <span
+          className="nq-grid__grip"
+          // The row's menu says the same to a screen reader.
+          aria-hidden="true"
+          title={t('grid.dragRow')}
+          onPointerDown={(event) => api.startRowDrag(event, row, rowId)}
+        >
+          {caret || <Icon name="grip" size={12} />}
+        </span>
+      );
+    }
     if (item.kind === 'expand') {
       if (detailOpen === null) return null;
       const label = t(detailOpen ? 'grid.collapseDetail' : 'grid.expandDetail');
@@ -132,11 +154,15 @@ function DataRowView<T>({
     return cellContent(item.column, row, getValue(row, item.column.field), context);
   }
 
+  const { style, ...attributes } = rowProps(position);
   return (
     <div
-      {...rowProps(position)}
+      {...attributes}
+      style={color ? ({ ...style, '--nq-row-color': color } as CSSProperties) : style}
       className={cx(
         'nq-grid__row nq-grid__row--data',
+        color && 'has-color',
+        moving && 'is-moving',
         selected && 'is-selected',
         focused && 'is-focused',
         clickable && 'is-clickable',

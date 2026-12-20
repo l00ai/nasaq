@@ -2,6 +2,7 @@ import {
   combineFilters,
   cumulativeOffsets,
   downloadBlob,
+  getValue,
   indexAtOffset,
   type LoadOptions,
   type RowKey,
@@ -52,13 +53,14 @@ import { Header } from './components/header';
 import { Navigator, type NavigatorProps } from './components/navigator';
 import { Pager } from './components/pager';
 import { ColumnChooser, FilterPanel, TopPanel } from './components/panels';
+import { type DraggedRow, useRowDrag } from './components/row-drag';
 import { DataRow, EditRow, formatSummary, GroupRow, LoadingRow } from './components/rows';
 import { useFieldCapabilities } from './components/use-field-capabilities';
 import { useRemoteRows } from './components/use-remote-rows';
 import { gridMessages } from './messages';
 import { bestFitWidths } from './model/best-fit';
 import { layoutColumns, orderColumns, resolveColumns } from './model/columns';
-import { toExportTable } from './model/display';
+import { formatValue, toExportTable } from './model/display';
 import { draftChanges, isEditable } from './model/edit';
 import {
   buildFilter,
@@ -68,10 +70,11 @@ import {
   summaryOf,
   summaryRequest,
 } from './model/query';
+import { rowOrder } from './model/row-order';
 import { buildRows, type Expansion, type GridRowModel } from './model/rows';
 import { createState, gridReducer, writeState } from './model/state';
 import { distinctValues } from './model/values';
-import type { DataGridHandle, DataGridProps, EditingOptions } from './types';
+import type { DataGridHandle, DataGridProps, EditingOptions, RowPlace } from './types';
 
 const OVERSCAN = 6;
 /** Used until the first measurement, and in environments without layout. */
@@ -242,6 +245,7 @@ export function DataGrid<T>(props: DataGridProps<T>) {
   // ── Layout and virtualization ───────────────────────────────────────────
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const corner = useRef<HTMLButtonElement>(null);
   const findInput = useRef<HTMLDivElement>(null);
   const [measure, size] = useElementSize<HTMLDivElement>(scroller);
@@ -401,6 +405,51 @@ export function DataGrid<T>(props: DataGridProps<T>) {
     }
   }
 
+  // ── Moving rows ─────────────────────────────────────────────────────────
+  const { reordering } = props;
+  const isInOwnOrder =
+    state.groups.length === 0 &&
+    JSON.stringify(state.sort) === JSON.stringify(props.defaultSort ?? []);
+  const canMove = (row: T) =>
+    Boolean(reordering && isInOwnOrder && allows(reordering.allowMove, row));
+  const [movingId, setMovingId] = useState<string | null>(null);
+  const order = () => rowOrder(rows, reordering?.parentOf);
+  const indexOf = (id: string) => rows.findIndex((row) => row.id === id);
+
+  async function moveRow({ row, id }: DraggedRow<T>, target: T, place: RowPlace) {
+    setMovingId(id);
+    try {
+      await reordering?.onMove(row, target, place);
+      reload();
+    } catch (error) {
+      toast(messageOf(error), { tone: 'danger' });
+    } finally {
+      setMovingId(null);
+    }
+  }
+
+  /** "Move up" and "Move down": the way to it without dragging. */
+  function moveEntries(row: T): MenuEntry[] {
+    if (!canMove(row)) return [];
+    const key = source.keyOf(row);
+    const from = rows.findIndex((item) => item.kind === 'data' && item.key === key);
+    const model = rows[from];
+    if (!model) return [];
+    const { neighbour } = order();
+    return ([-1, 1] as const).map((step) => {
+      const target = rows[neighbour(from, step)];
+      return {
+        label: t(step < 0 ? 'grid.moveUp' : 'grid.moveDown'),
+        icon: step < 0 ? 'arrowUp' : 'arrowDown',
+        disabled: target?.kind !== 'data',
+        onSelect: () => {
+          if (target?.kind !== 'data') return;
+          void moveRow({ row, id: model.id }, target.row, step < 0 ? 'before' : 'after');
+        },
+      };
+    });
+  }
+
   /** Flips a check box, or opens the editor of any other cell. */
   function activateCell(row: T, columnId: string) {
     const column = columns.find((item) => item.id === columnId);
@@ -468,7 +517,12 @@ export function DataGrid<T>(props: DataGridProps<T>) {
       editGuard.current = guard;
     },
     openRowMenu(event, row) {
-      const entries: MenuEntry[] = [...(props.rowMenu?.(row) ?? []), 'separator'];
+      const entries: MenuEntry[] = [
+        ...(props.rowMenu?.(row) ?? []),
+        'separator',
+        ...moveEntries(row),
+        'separator',
+      ];
       if (canUpdate(row)) {
         entries.push({
           label: t('grid.edit'),
@@ -488,6 +542,9 @@ export function DataGrid<T>(props: DataGridProps<T>) {
       }
       // With nothing of ours to offer, the browser's own menu is more useful.
       if (entries.some((entry) => entry !== 'separator')) menu.open(event, entries);
+    },
+    startRowDrag(event, row, id) {
+      rowDrag.start(event, { row, id });
     },
   };
 
@@ -515,6 +572,7 @@ export function DataGrid<T>(props: DataGridProps<T>) {
       save: (...args) => latest.current.save(...args),
       setEditGuard: (guard) => latest.current.setEditGuard(guard),
       openRowMenu: (...args) => latest.current.openRowMenu(...args),
+      startRowDrag: (...args) => latest.current.startRowDrag(...args),
     }),
     [latest],
   );
@@ -931,6 +989,20 @@ export function DataGrid<T>(props: DataGridProps<T>) {
   const headHeight =
     rowHeight * (1 + Number(state.showFilterRow) + Number(showNewItemRow || isAdding)) + 4;
   const footHeight = hasSummary ? rowHeight + 4 : 0;
+  const rowDrag = useRowDrag<T>({
+    grid: root,
+    scroller,
+    body,
+    room: viewHeight - headHeight - footHeight,
+    dropAt: ({ id }, y) => order().dropAt(indexOf(id), y, offsets),
+    onDrop: (dragged, { target, place }) => void moveRow(dragged, target, place),
+  });
+  const dropMark = rowDrag.drag?.target;
+  // A row and its branch fade while they are on the move, and until the new place is saved.
+  const onTheMove = rowDrag.drag?.item.id ?? movingId;
+  const movingFrom = onTheMove === null ? -1 : indexOf(onTheMove);
+  const movingTo = movingFrom < 0 ? -1 : order().branchEnd(movingFrom);
+  const firstColumn = layout.find((item) => item.column)?.column;
   // The record counter skips groups and details, which are not records.
   const recordIndex = useMemo(() => {
     let count = -1;
@@ -1077,7 +1149,12 @@ export function DataGrid<T>(props: DataGridProps<T>) {
               )
             )}
           </Header>
-          <div className="nq-grid__body" role="rowgroup" style={{ height: bodyHeight }}>
+          <div
+            ref={body}
+            className={cx('nq-grid__body', rowDrag.drag && 'is-reordering')}
+            role="rowgroup"
+            style={{ height: bodyHeight }}
+          >
             {rendered.map((index) => {
               const item = rows[index] as GridRowModel<T>;
               const top = offsets[index] as number;
@@ -1138,6 +1215,9 @@ export function DataGrid<T>(props: DataGridProps<T>) {
                   clickable={
                     Boolean(props.onRowClick) && (startsOnDoubleClick || !canUpdate(item.row))
                   }
+                  movable={canMove(item.row)}
+                  moving={index >= movingFrom && index < movingTo}
+                  color={props.rowColor?.(item.row)}
                   detailOpen={isExpandable(item.row) ? openDetails.has(item.id) : null}
                   activeColumn={tabRow === index ? activeCol : null}
                   layout={layout}
@@ -1146,6 +1226,9 @@ export function DataGrid<T>(props: DataGridProps<T>) {
                 />
               );
             })}
+            {dropMark && (
+              <div className="nq-grid__drop-mark" style={{ top: offsets[dropMark.at] }} />
+            )}
           </div>
           {rows.length === 0 && (
             <div className="nq-grid__placeholder" style={{ width: size.width || undefined }}>
@@ -1253,6 +1336,18 @@ export function DataGrid<T>(props: DataGridProps<T>) {
             icon={columnDrag.drag.target?.kind === 'groupPanel' ? 'group' : 'columns'}
           >
             {columnDrag.drag.item.title}
+          </DragGhost>
+        )}
+        {rowDrag.drag && (
+          <DragGhost drag={rowDrag.drag} icon="grip">
+            {firstColumn &&
+              formatValue(
+                firstColumn,
+                getValue(rowDrag.drag.item.row, firstColumn.field),
+                rowDrag.drag.item.row,
+                format,
+                text,
+              )}
           </DragGhost>
         )}
         {menu.element}

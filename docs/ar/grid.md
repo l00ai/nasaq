@@ -58,6 +58,7 @@ const columns: GridColumn<Order>[] = [
 | تعديل                  | انقر الخلية، أو `F2`، أو ابدأ الكتابة. مغادرة الصف تحفظه، و`Esc` يلغي                                           |
 | حذف                    | `Ctrl+Delete`، أو زر − في شريط التنقل                                                                           |
 | تغيير المجموع          | الزر الأيمن على خلية التذييل                                                                                     |
+| تغيير ترتيب الصفوف     | اسحب العمود الأول، أو من قائمة الصف، عندما تكون `reordering` مفعّلة                                               |
 | فتح التفاصيل           | زر <code dir="ltr">+</code>، أو <code dir="ltr">Alt+↓</code> و<code dir="ltr">Alt+↑</code>، و`Tab` للدخول إليها |
 | اختيار الأعمدة والتصدير | القائمة في زاوية الجدول                                                                                         |
 
@@ -99,6 +100,34 @@ import { DataGrid } from '@nasaq/grid';
   onRowsChange={(rows) => setIds(rows.map((order) => order.id))}
 />;
 ```
+
+## نقل الصفوف
+
+للقوائم التي يقرر المستخدم ترتيبها:
+
+```tsx
+import { DataGrid } from '@nasaq/grid';
+
+<DataGrid
+  label="المجلدات"
+  source={folders}
+  columns={folderColumns}
+  reordering={{
+    onMove: (folder, target, place) => moveFolder(folder.id, place, target.id),
+    parentOf: (folder) => folder.parentId,
+  }}
+  rowColor={(folder) => folder.color}
+/>;
+```
+
+- <code dir="ltr">onMove</code> يحفظ الموضع الجديد، `before` أو `after` الصف الهدف، ثم يعيد الجدول قراءة الصفوف.
+- <code dir="ltr">parentOf</code> لشجرة مكتوبة فرعًا بعد فرع: ينتقل الصف بين أبناء أبيه، وينتقل فرعه معه. اتركه في القائمة العادية.
+- <code dir="ltr">allowMove</code> هو `true` أو `false` أو دالة على الصف.
+- النقل متاح ما دامت الصفوف بترتيبها الأصلي: بلا تجميع، ومرتبة كما يقول `defaultSort`.
+
+## ألوان الصفوف
+
+<code dir="ltr">rowColor</code> يعطي الصف أي لون CSS. يمزج الجدول قليلًا منه في خلفيته، فيبقى النص مقروءًا في المظهرين الفاتح والداكن.
 
 ## Master-Detail
 
